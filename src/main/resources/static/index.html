@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="IT">
+<head>
+    <title>Mau WebSocket Test</title>
+</head>
+<body>
+<h1>WebSocket Test</h1>
+
+<input type="text" id="messageInput" placeholder="Enter your name">
+<button onclick="sendMessage()">Send</button>
+<button onclick="disconnect()">Disconnect</button>
+
+<ul id="messages"></ul>
+
+<script>
+    let socket;
+
+    function connect() {
+        socket = new WebSocket("ws://localhost:8080/ws");
+
+        socket.onopen = function () {
+            console.log("Connection opened");
+            addMessage("Connection opened");
+        };
+
+        socket.onmessage = function (event) {
+            addMessage(event.data);
+        };
+
+        socket.onclose = function () {
+            console.log("Connection closed chiusa");
+            addMessage("Connection closed");
+        };
+
+        socket.onerror = function (error) {
+            console.error("Error WebSocket:", error);
+            addMessage("Error WebSocket");
+        };
+    }
+
+    function sendMessage() {
+        const input = document.getElementById("messageInput");
+        if (socket && socket.readyState === WebSocket.OPEN) {
+            socket.send(input.value);
+            input.value = '';
+        } else {
+            addMessage("Socket not connected");
+        }
+    }
+
+    function disconnect() {
+        if (socket && socket.readyState === WebSocket.OPEN) {
+            socket.close(); // Chiude la connessione
+        } else {
+            addMessage("Socket già disconnesso");
+        }
+    }
+
+    function addMessage(msg) {
+        const messages = document.getElementById("messages");
+        const li = document.createElement("li");
+        li.textContent = msg;
+        messages.appendChild(li);
+    }
+
+    // Avvia la connessione all'apertura della pagina
+    connect();
+</script>
+</body>
+</html>
